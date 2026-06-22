@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music PC Controls Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS Reset & Variables --- */
+        :root {
+            --bg-main: #0a0c10;
+            --bg-sidebar: #11141a;
+            --bg-card: #161a23;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-color: #c5a880; /* Elegant Hotel Gold/Champagne */
+            --accent-hover: #b3956d;
+            --accent-glow: rgba(197, 168, 128, 0.15);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --danger-color: #ff6b6b;
+            --success-color: #10b981;
+            --folder-color: #3b82f6;
+            --border-radius: 12px;
+            --transition-speed: 0.25s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Sidebar Style --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            border-right: 1px solid var(--border-color);
+            transition: transform var(--transition-speed);
+        }
+
+        .brand h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--accent-color);
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .nav-menu {
+            margin-top: 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+        }
+
+        .nav-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .nav-menu a.active {
+            border-left: 4px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent-color);
+            color: var(--bg-main);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-name {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            margin-left: 260px;
+            flex-grow: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            width: calc(100% - 260px);
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--bg-sidebar);
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        .system-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .system-title h1 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .system-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+            transition: background-color var(--transition-speed);
+        }
+
+        .status-dot.online {
+            background-color: var(--success-color);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        /* --- Dashboard Grid Layout --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+        }
+
+        .col-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* --- Components & Cards --- */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Now Playing Component */
+        .now-playing-card {
+            background: linear-gradient(135deg, #1b202b 0%, #11141a 100%);
+            color: white;
+            border: 1px solid rgba(197, 168, 128, 0.12);
+        }
+
+        .now-playing-container {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .track-art {
+            width: 64px;
+            height: 64px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--bg-main);
+            transition: transform 0.3s ease;
+        }
+
+        .now-playing-card.playing .track-art {
+            animation: rotateArt 8s linear infinite;
+        }
+
+        @keyframes rotateArt {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .track-details h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px;
+        }
+
+        .track-details p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px;
+        }
+
+        .tag {
+            background-color: var(--accent-glow);
+            color: var(--accent-color);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        /* Simple Progress Simulation Bar */
+        .progress-bar-container {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-filled {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-color);
+            transition: width 1s linear;
+        }
+
+        .progress-timers {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: -1rem;
+            margin-bottom: 1.2rem;
+            font-family: monospace;
+        }
+
+        .player-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 1.2rem;
+        }
+
+        .btn-control {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.1s;
+        }
+
+        .btn-control:hover {
+            color: #fff;
+        }
+
+        .btn-control:active {
+            transform: scale(0.92);
+        }
+
+        .btn-control.play-pause {
+            font-size: 2.2rem;
+            color: var(--accent-color);
+        }
+
+        /* --- Local Directory Card --- */
+        .directory-card {
+            border-top: 4px solid var(--folder-color);
+        }
+
+        .folder-icon {
+            color: var(--folder-color);
+            font-weight: bold;
+        }
+
+        /* Local Vault File list container */
+        .vault-container {
+            max-height: 380px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem;
+            background-color: rgba(0, 0, 0, 0.15);
+        }
+
+        .vault-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.88rem;
+        }
+
+        .vault-item:last-child {
+            border-bottom: none;
+        }
+
+        .vault-item:hover {
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+
+        .vault-item-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 75%;
+        }
+
+        .btn-add-vault {
+            background-color: var(--folder-color);
+            color: white;
+            border: none;
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-add-vault:hover {
+            background-color: #2563eb;
+        }
+
+        /* Queue List Section */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .card-header h3 {
+            margin-bottom: 0;
+        }
+
+        .queue-count {
+            font-size: 0.85rem;
+            background-color: rgba(255, 255, 255, 0.04);
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            font-weight: 600;
+            color: var(--accent-color);
+            border: 1px solid rgba(197, 168, 128, 0.15);
+        }
+
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .queue-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background-color: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: transform 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .queue-item:hover {
+            transform: translateX(4px);
+            border-color: rgba(197, 168, 128, 0.2);
+        }
+
+        .track-number {
+            font-weight: 600;
+            color: var(--text-muted);
+            width: 30px;
+        }
+
+        .track-info {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .track-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-author {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-meta {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .track-time {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        /* Queue Order Modifiers */
+        .queue-controls {
+            display: flex;
+            gap: 0.2rem;
+        }
+
+        .btn-queue-action {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+            font-size: 0.9rem;
+            padding: 2px 4px;
+        }
+
+        .btn-queue-action:hover {
+            color: var(--text-primary);
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .btn-delete:hover {
+            color: var(--danger-color);
+        }
+
+        .source-badge {
+            font-size: 0.65rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            text-transform: uppercase;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .source-badge.local {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--folder-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        /* Custom Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-sidebar);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(150%);
+            transition: transform 0.3s ease-in-out;
+            border-left: 4px solid var(--accent-color);
+            border: 1px solid var(--border-color);
+            border-left-width: 4px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+
+        /* --- Responsive Adjustments --- */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                transform: translateX(-100%);
+                width: 100%;
+                max-width: 280px;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 1rem;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <h2>MUSIC PC</h2>
+            <p>Staff Audio Portal</p>
+        </div>
+        <nav class="nav-menu">
+            <a href="#" class="active">🎵 Queue Manager</a>
+        </nav>
+        <div class="user-profile">
+            <div class="avatar">AD</div>
+            <div class="user-info">
+                <span class="user-name">Admin</span>
+                <span class="user-role">Audio Operator</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <header class="top-header">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+            <div class="system-title">
+                <h1>VLC Audio Feed (Host Output)</h1>
+            </div>
+            <div class="system-status" title="Active connection handshake parameters with local Flask Server">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-text">Checking Connection...</span>
+            </div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            
+            <!-- Left Column: Media Players & File loaders -->
+            <div class="col-left">
+                
+                <!-- Now Playing Card -->
+                <section class="card now-playing-card" id="now-playing">
+                    <h3>Now Playing</h3>
+                    <div class="now-playing-container">
+                        <div class="track-art" id="track-art-indicator">▶</div>
+                        <div class="track-details">
+                            <h4 id="current-title">System Inactive</h4>
+                            <p id="current-artist">Select a track to start</p>
+                            <span class="tag" id="current-zone">VLC</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Simulative Progress Line -->
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-filled" id="progress-bar-filled"></div>
+                    </div>
+                    <div class="progress-timers">
+                        <span id="progress-current">0:00</span>
+                        <span id="progress-total">0:00</span>
+                    </div>
+
+                    <div class="player-controls">
+                        <button class="btn-control" id="prev-btn" title="Restart song">⏮</button>
+                        <button class="btn-control play-pause" id="play-btn" title="Toggle Play/Pause">▶</button>
+                        <button class="btn-control" id="next-btn" title="Skip forward">⏭</button>
+                    </div>
+                </section>
+
+                <!-- Machine Folder Integration Card -->
+                <section class="card directory-card">
+                    <h3><span class="folder-icon">📁</span> Host Music Folder (/host)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.2rem;">
+                        Synchronized media tracks read directly from the container's physical <code>/host</code> mount.
+                    </p>
+
+                    <!-- Parsed Directory Tracks Container -->
+                    <div class="vault-container" id="vault-container">
+                        <div style="text-align: center; color: var(--text-muted); padding: 2rem; font-size: 0.85rem;">
+                            Scanning directory vault...
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Live Queue -->
+            <div class="col-right">
+                <section class="card queue-card">
+                    <div class="card-header">
+                        <h3>Up Next</h3>
+                        <span class="queue-count" id="queue-count">0 Tracks</span>
+                    </div>
+                    
+                    <div class="queue-list" id="queue-list">
+                        <!-- Dynamic queue items will go here -->
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- UI Notification Toast -->
+    <div class="toast" id="toast">
+        <span id="toast-message">Track updated successfully</span>
+    </div>
+
+    <!-- App Logic -->
+    <script>
+        // Use relative paths since this is served straight from the Flask server
+        const API_BASE = window.location.origin + "/api";
+
+        let queue = [];
+        let history = []; // Auto-recycle played queue items to continuous loop-back
+        let activeTrack = null;
+        let isPlaying = false;
+        let localFiles = [];
+
+        // Simulated Progress Indicators
+        let progressSec = 0;
+        let durationSec = 0;
+        let progressInterval = null;
+
+        // Elements
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menu-toggle');
+        const queueListEl = document.getElementById('queue-list');
+        const queueCountEl = document.getElementById('queue-count');
+        const vaultContainer = document.getElementById('vault-container');
+        
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const playBtn = document.getElementById('play-btn');
+        const nowPlayingCard = document.getElementById('now-playing');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        const progressBarFilled = document.getElementById('progress-bar-filled');
+        const progressCurrent = document.getElementById('progress-current');
+        const progressTotal = document.getElementById('progress-total');
+
+        // Toggle Sidebar on mobile
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        // Toast Notification helper
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- Core Polling & Health Checks ---
+        async function checkAudioServiceStatus() {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 2000);
+
+                const response = await fetch(`${API_BASE}/status`, {
+                    method: 'GET',
+                    signal: controller.signal,
+                    cache: 'no-store'
+                });
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.vlc_connected) {
+                        setSystemOnlineState(true, `VLC Connected (${data.vlc_state}) | Vol: ${data.vlc_volume}%`);
+                        
+                        // Sync player UI state with external VLC adjustments
+                        if (data.vlc_state === "Playing" && !isPlaying) {
+                            isPlaying = true;
+                            startSimulatedProgress();
+                            updatePlayButtonUI();
+                        } else if (data.vlc_state !== "Playing" && isPlaying) {
+                            isPlaying = false;
+                            stopSimulatedProgress();
+                            updatePlayButtonUI();
+                        }
+                    } else {
+                        setSystemOnlineState(false, "VLC Engine Disconnected");
+                    }
+                } else {
+                    setSystemOnlineState(false, "Core API Offline");
+                }
+            } catch (err) {
+                setSystemOnlineState(false, "Core API Disconnected");
+            }
+        }
+
+        function setSystemOnlineState(isOnline, message) {
+            if (isOnline) {
+                statusDot.className = "status-dot online";
+                statusText.textContent = message;
+                statusText.style.color = 'var(--text-primary)';
+            } else {
+                statusDot.className = "status-dot";
+                statusText.textContent = message;
+                statusText.style.color = 'var(--danger-color)';
+            }
+        }
+
+        // --- Fetch Media Files from /host via API ---
+        async function fetchLocalFiles() {
+            try {
+                const response = await fetch(`${API_BASE}/files`);
+                if (response.ok) {
+                    const files = await response.json();
+                    localFiles = files;
+                    renderLocalFiles();
+                } else {
+                    renderLocalFilesEmpty();
+                }
+            } catch (err) {
+                console.error("Failed fetching directory storage files:", err);
+                renderLocalFilesEmpty();
+            }
+        }
+
+        function renderLocalFilesEmpty() {
+            vaultContainer.innerHTML = `
+                <div style="text-align: center; color: var(--text-muted); padding: 2rem; font-size: 0.85rem;">
+                    No files found. Drag and drop audio files inside the Samba <code>/music</code> share.
+                </div>`;
+        }
+
+        // --- Send Direct Post Requests to Backend ---
+        async function postAPICommand(endpoint, payload = {}) {
+            try {
+                const response = await fetch(`${API_BASE}/${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                return response.ok;
+            } catch (err) {
+                console.error("API Action Error:", err);
+                return false;
+            }
+        }
+
+        // Play / Pause Toggle
+        playBtn.addEventListener('click', async () => {
+            if (!activeTrack) {
+                if (queue.length > 0) {
+                    nextBtn.click();
+                } else {
+                    showToast("No track selected to play.");
+                }
+                return;
+            }
+
+            const success = await postAPICommand('pause-track');
+            if (success) {
+                isPlaying = !isPlaying;
+                if (isPlaying) {
+                    startSimulatedProgress();
+                    showToast(`Playing: ${activeTrack.title}`);
+                } else {
+                    stopSimulatedProgress();
+                    showToast("Playback paused.");
+                }
+                updatePlayButtonUI();
+            } else {
+                showToast("Failed to toggle VLC playback.");
+            }
+        });
+
+        function updatePlayButtonUI() {
+            if (isPlaying) {
+                playBtn.textContent = '⏸';
+                nowPlayingCard.classList.add('playing');
+            } else {
+                playBtn.textContent = '▶';
+                nowPlayingCard.classList.remove('playing');
+            }
+        }
+
+        // Instantly Play Target File
+        async function playSelectedTrack(track) {
+            if (activeTrack) {
+                history.push(activeTrack);
+            }
+
+            activeTrack = {
+                title: track.title,
+                artist: track.artist,
+                filename: track.filename,
+                duration: "3:45" // default duration
+            };
+
+            durationSec = 225; // 3 mins 45 secs simulated
+            progressSec = 0;
+
+            document.getElementById('current-title').textContent = activeTrack.title;
+            document.getElementById('current-artist').textContent = activeTrack.artist;
+            progressTotal.textContent = activeTrack.duration;
+
+            const success = await postAPICommand('play-track', { filename: activeTrack.filename });
+            if (success) {
+                isPlaying = true;
+                startSimulatedProgress();
+                updatePlayButtonUI();
+                renderQueue();
+                showToast(`Now playing: ${activeTrack.title}`);
+            } else {
+                showToast("Failed to trigger track in VLC.");
+            }
+        }
+
+        // Next / Skip command
+        nextBtn.addEventListener('click', async () => {
+            if (queue.length > 0) {
+                const nextTrack = queue.shift();
+                await playSelectedTrack(nextTrack);
+            } else {
+                // Endless queue loop: automatically recycle played history
+                if (history.length > 0) {
+                    showToast("Restarting loop cycle...");
+                    queue = [...history];
+                    history = [];
+                    const nextTrack = queue.shift();
+                    await playSelectedTrack(nextTrack);
+                } else if (activeTrack) {
+                    // Loop single track if no others are queued
+                    progressSec = 0;
+                    updateProgressUI();
+                    await postAPICommand('play-track', { filename: activeTrack.filename });
+                    showToast(`Restarted track: ${activeTrack.title}`);
+                } else {
+                    showToast("No tracks loaded in queue.");
+                }
+            }
+        });
+
+        // Prev Track Command (Restarts playback timeline)
+        prevBtn.addEventListener('click', () => {
+            if (activeTrack) {
+                progressSec = 0;
+                updateProgressUI();
+                postAPICommand('play-track', { filename: activeTrack.filename });
+                showToast("Restarted active track.");
+            }
+        });
+
+        // Progress Timers
+        function startSimulatedProgress() {
+            clearInterval(progressInterval);
+            progressInterval = setInterval(() => {
+                if (progressSec < durationSec) {
+                    progressSec++;
+                    updateProgressUI();
+                } else {
+                    clearInterval(progressInterval);
+                    nextBtn.click();
+                }
+            }, 1000);
+        }
+
+        function stopSimulatedProgress() {
+            clearInterval(progressInterval);
+        }
+
+        function updateProgressUI() {
+            const min = Math.floor(progressSec / 60);
+            const sec = progressSec % 60;
+            progressCurrent.textContent = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+            const pct = (progressSec / durationSec) * 100;
+            progressBarFilled.style.width = `${pct}%`;
+        }
+
+        // Render Local File Vault
+        function renderLocalFiles() {
+            if (localFiles.length === 0) {
+                renderLocalFilesEmpty();
+                return;
+            }
+
+            vaultContainer.innerHTML = '';
+            localFiles.forEach((file, index) => {
+                const metadata = cleanTrackMetadata(file);
+                const item = document.createElement('div');
+                item.className = 'vault-item';
+                item.innerHTML = `
+                    <span class="vault-item-name" title="${file}">${metadata.title}</span>
+                    <button class="btn-add-vault" onclick="queueLocalFile(${index})">+ Queue</button>
+                `;
+                vaultContainer.appendChild(item);
+            });
+        }
+
+        window.queueLocalFile = function(index) {
+            const filename = localFiles[index];
+            const meta = cleanTrackMetadata(filename);
+
+            const track = {
+                id: Date.now() + index,
+                title: meta.title,
+                artist: meta.artist,
+                filename: filename,
+                duration: "3:45",
+                source: "local"
+            };
+
+            queue.push(track);
+            renderQueue();
+            showToast(`Added: "${meta.title}"`);
+        };
+
+        // --- Render Active Up Next Queue ---
+        function renderQueue() {
+            queueListEl.innerHTML = '';
+            queueCountEl.textContent = `${queue.length} Track${queue.length === 1 ? '' : 's'}`;
+
+            if (queue.length === 0) {
+                queueListEl.innerHTML = `
+                    <div class="empty-state">
+                        <p>No upcoming music.</p>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Queue up tracks from your Host Mapped Folder.</span>
+                    </div>`;
+                return;
+            }
+
+            queue.forEach((track, index) => {
+                const trackItem = document.createElement('div');
+                trackItem.className = 'queue-item';
+                
+                trackItem.addEventListener('click', (e) => {
+                    if (e.target.closest('.queue-controls') || e.target.closest('.btn-delete')) return;
+                    switchDirectTrack(index);
+                });
+
+                trackItem.innerHTML = `
+                    <div class="track-number">${index + 1}</div>
+                    <div class="track-info">
+                        <span class="track-name">${track.title}</span>
+                        <span class="track-author">${track.artist}</span>
+                    </div>
+                    <div class="track-meta">
+                        <span class="track-time">${track.duration}</span>
+                        <div class="queue-controls">
+                            <button class="btn-queue-action" onclick="moveTrackUp(${index})" title="Move Up" ${index === 0 ? 'disabled style="opacity: 0.3;"' : ''}>▲</button>
+                            <button class="btn-queue-action" onclick="moveTrackDown(${index})" title="Move Down" ${index === queue.length - 1 ? 'disabled style="opacity: 0.3;"' : ''}>▼</button>
+                            <button class="btn-delete" onclick="removeTrack(${track.id})" title="Remove track">✕</button>
+                        </div>
+                    </div>
+                `;
+                queueListEl.appendChild(trackItem);
+            });
+        }
+
+        async function switchDirectTrack(index) {
+            const targetTrack = queue.splice(index, 1)[0];
+            await playSelectedTrack(targetTrack);
+        }
+
+        window.moveTrackUp = function(index) {
+            if (index > 0) {
+                const temp = queue[index];
+                queue[index] = queue[index - 1];
+                queue[index - 1] = temp;
+                renderQueue();
+            }
+        };
+
+        window.moveTrackDown = function(index) {
+            if (index < queue.length - 1) {
+                const temp = queue[index];
+                queue[index] = queue[index + 1];
+                queue[index + 1] = temp;
+                renderQueue();
+            }
+        };
+
+        window.removeTrack = function(id) {
+            queue = queue.filter(t => t.id !== id);
+            renderQueue();
+        };
+
+        // File-string normaliser to generate cleaner UI metadata titles
+        function cleanTrackMetadata(filename) {
+            let baseName = filename.substring(0, filename.lastIndexOf('.')) || filename;
+            baseName = baseName.replace(/_/g, ' ').replace(/\s+/g, ' ');
+
+            let artist = "Host Audio File";
+            let title = baseName;
+
+            if (baseName.includes(' - ')) {
+                const parts = baseName.split(' - ');
+                artist = parts[0].trim();
+                title = parts.slice(1).join(' - ').trim();
+            }
+
+            title = title.replace(/^\d+[\s.-]+/, '');
+            artist = artist.replace(/^\d+[\s.-]+/, '');
+
+            return { title, artist };
+        }
+
+        // --- System Initialization ---
+        checkAudioServiceStatus();
+        fetchLocalFiles();
+        renderQueue();
+
+        // Polling Timers to keep backend synced in real-time
+        setInterval(checkAudioServiceStatus, 2000);
+        setInterval(fetchLocalFiles, 10000);
+    </script>
+</body>
+</html>
